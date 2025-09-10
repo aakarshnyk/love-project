@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Do you love me,laadoo gabbu?</title>
+  <style>
+    :root{
+      --bg1: #ff9a9e;
+      --bg2: #fad0c4;
+      --yes: #ff4d6d;
+      --no: #444;
+      --text: #fff;
+    }
+    html,body{
+      height:100%;
+      margin:0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      background: linear-gradient(135deg, var(--bg1), var(--bg2));
+    }
+    .wrap{
+      height:100%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      flex-direction:column;
+      position:relative;
+      overflow:hidden;
+      text-align:center;
+      padding:24px;
+      box-sizing:border-box;
+    }
+    h1{
+      color:var(--text);
+      font-size:2.1rem;
+      margin:0 0 22px 0;
+      line-height:1.1;
+      text-shadow:0 2px 6px rgba(0,0,0,0.15);
+    }
+    .btns{
+      display:flex;
+      gap:16px;
+      align-items:center;
+      justify-content:center;
+      position:relative;
+      width:100%;
+      max-width:420px;
+      height:120px;
+    }
+    button{
+      padding:14px 26px;
+      border-radius:10px;
+      border:none;
+      font-size:1.05rem;
+      cursor:pointer;
+      box-shadow:0 6px 18px rgba(0,0,0,0.12);
+      user-select:none;
+      -webkit-user-select:none;
+      touch-action:manipulation;
+    }
+    #yesBtn{
+      background:var(--yes);
+      color:var(--text);
+    }
+    #noBtn{
+      background:var(--no);
+      color:var(--text);
+      position:absolute;
+      left:calc(50% + 120px);
+      top:50%;
+      transform:translate(-50%,-50%);
+      transition: left .18s ease, top .18s ease;
+      will-change: left, top;
+    }
+
+    /* hearts container */
+    .hearts{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      overflow:hidden;
+      z-index:999;
+    }
+    .heart{
+      position:absolute;
+      bottom:-40px;
+      font-size:24px;
+      animation: floatUp 3.6s linear forwards;
+      will-change: transform, opacity;
+      text-shadow:0 2px 8px rgba(0,0,0,0.15);
+    }
+    @keyframes floatUp{
+      0% { transform: translateY(0) scale(1); opacity:1; }
+      60% { transform: translateY(-55vh) scale(1.1); opacity:0.9; }
+      100% { transform: translateY(-110vh) scale(1.4); opacity:0; }
+    }
+
+    /* small responsive tweaks */
+    @media (max-width:420px){
+      h1{ font-size:1.6rem; }
+      .btns{ height:140px; }
+      #noBtn{ left:calc(50% + 100px); }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Do you love me ladooo gabbu? ❤️</h1>
+
+    <div class="btns" id="btnsArea">
+      <button id="yesBtn">Yes</button>
+      <button id="noBtn">No</button>
+    </div>
+
+    <div class="hearts" id="hearts"></div>
+  </div>
+
+  <script>
+    const noBtn = document.getElementById('noBtn');
+    const yesBtn = document.getElementById('yesBtn');
+    const hearts = document.getElementById('hearts');
+    const area = document.getElementById('btnsArea');
+
+    // place 'No' initially near right of center (handled by CSS)
+    // helper: get safe random position inside viewport
+    function randomPosForNo() {
+      const margin = 24; // keep some margin from edges
+      const btnW = noBtn.offsetWidth;
+      const btnH = noBtn.offsetHeight;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      // compute available range
+      const maxX = Math.max(margin, vw - btnW - margin);
+      const maxY = Math.max(margin, vh - btnH - margin);
+      const x = Math.floor(Math.random() * (maxX - margin)) + margin;
+      const y = Math.floor(Math.random() * (maxY - margin)) + margin;
+      return { x, y };
+    }
+
+    // move the No button to a random safe place
+    function moveNo() {
+      const pos = randomPosForNo();
+      noBtn.style.left = pos.x + 'px';
+      noBtn.style.top = pos.y + 'px';
+      noBtn.style.transform = ''; // remove transform so left/top positioning is clear
+    }
+
+    // for pointer devices (mouse) and also pointer events on many phones
+    noBtn.addEventListener('pointerenter', (e) => {
+      // small delay so accidental quick taps might still work on some devices
+      setTimeout(moveNo, 50);
+    });
+
+    // for touch devices where pointerenter may not fire reliably, react on touchstart
+    noBtn.addEventListener('touchstart', (e) => {
+      e.preventDefault(); // prevent the actual click
+      moveNo();
+    }, { passive: false });
+
+    // also if user tries to click (fast), intercept mousedown / click
+    noBtn.addEventListener('mousedown', (e) => {
+      e.preventDefault();
+      moveNo();
+    });
+
+    // When Yes clicked: create hearts and show a sweet message
+    yesBtn.addEventListener('click', () => {
+      // create multiple hearts
+      for (let i = 0; i < 28; i++) {
+        const h = document.createElement('div');
+        h.className = 'heart';
+        h.textContent = '❤️';
+        // random horizontal start
+        const left = Math.random() * 100; // vw
+        h.style.left = left + 'vw';
+        // random size
+        const size = Math.random() * 22 + 18; // 18px - 40px
+        h.style.fontSize = size + 'px';
+        // slight random animation delay so they float staggered
+        h.style.animationDelay = (Math.random() * 0.8) + 's';
+        hearts.appendChild(h);
+        // remove after animation ends (3.6s plus delay)
+        setTimeout(() => {
+          h.remove();
+        }, 4800);
+      }
+
+      // show an inline message (better than alert on mobile)
+      showMessage("Yas! I love you too my cute little pie ❤️😘");
+    });
+
+    // inline message element
+    function showMessage(text) {
+      // remove old if exists
+      const old = document.getElementById('loveMsg');
+      if (old) old.remove();
+
+      const msg = document.createElement('div');
+      msg.id = 'loveMsg';
+      msg.style.position = 'fixed';
+      msg.style.left = '50%';
+      msg.style.top = '12%';
+      msg.style.transform = 'translateX(-50%)';
+      msg.style.background = 'rgba(255,255,255,0.98)';
+      msg.style.padding = '14px 18px';
+      msg.style.borderRadius = '12px';
+      msg.style.boxShadow = '0 8px 30px rgba(0,0,0,0.18)';
+      msg.style.fontSize = '1rem';
+      msg.style.zIndex = 1000;
+      msg.style.color = '#222';
+      msg.textContent = text;
+
+      document.body.appendChild(msg);
+
+      // disappear after 3.2s
+      setTimeout(() => {
+        msg.style.transition = 'opacity .6s';
+        msg.style.opacity = '0';
+        setTimeout(() => msg.remove(), 650);
+      }, 3200);
+    }
+
+    // keep 'No' inside viewport on resize
+    window.addEventListener('resize', () => {
+      // if noBtn is off-screen after resize, reposition it
+      const rect = noBtn.getBoundingClientRect();
+      if (rect.right > window.innerWidth || rect.bottom > window.innerHeight) {
+        moveNo();
+      }
+    });
+
+    // small friendly tip: if you want to set her name directly in the heading,
+    // replace the H1 text in HTML or using JS here:
+    // document.querySelector('h1').textContent = 'Do you love me, <HerName>? ❤️';
+  </script>
+</body>
+</html>	
